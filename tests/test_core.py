@@ -1,6 +1,7 @@
 """Tests for the event schema, reducer, layouts, file tailing and demo script."""
 
 import json
+import os
 import time
 
 import pytest
@@ -172,6 +173,9 @@ def test_watcher_restarts_on_truncate():
     w.poll()
     path.write_text("")
     sink.append(ev("run_start", title="b"))
+    # Same size, so only the mtime tells them apart; Linux stamps files per kernel tick (~4 ms), too coarse to rely on.
+    st = path.stat()
+    os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))
     w.poll()
     assert w.run.title == "b" and w.run.event_count == 1
 

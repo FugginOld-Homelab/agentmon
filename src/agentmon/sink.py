@@ -18,10 +18,18 @@ except ImportError:  # pragma: no cover
 def append(event: dict, path: Path | None = None) -> Path:
     validate(event)
     target = path or paths.run_file(event["run"])
-    # Run logs hold prompts, commands and tool output: new folders and files are owner-only (existing ones are left alone).
-    if target.parent == paths.runs_dir():
+    # Run logs hold prompts, commands and tool output: agentmon's own folders are owner-only, including ones an
+    # older version left at the default mode. A folder the caller chose (AGENTMON_HOME, a custom ``path``) keeps its mode.
+    own = target.parent == paths.runs_dir()
+    if own:
         paths.home().mkdir(mode=0o700, parents=True, exist_ok=True)
     target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if own:
+        for folder in ([paths.runs_dir()] if "AGENTMON_HOME" in os.environ else [paths.home(), paths.runs_dir()]):
+            try:
+                os.chmod(folder, 0o700)
+            except OSError:  # not ours / read-only: appending still works under its existing mode
+                pass
     try:
         line = json.dumps(event, ensure_ascii=False, separators=(",", ":"), default=str, allow_nan=False) + "\n"
     except ValueError as exc:

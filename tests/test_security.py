@@ -105,3 +105,37 @@ def test_new_run_logs_and_folders_are_owner_only():
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
     assert stat.S_IMODE(paths.home().stat().st_mode) == 0o700
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX permission bits")
+def test_existing_world_readable_default_folders_are_tightened(monkeypatch):
+    import stat
+
+    monkeypatch.delenv("AGENTMON_HOME")  # the default ~/.agentmon, which conftest keeps under a fake HOME
+    paths.runs_dir().mkdir(parents=True)
+    paths.home().chmod(0o755)
+    paths.runs_dir().chmod(0o755)
+    sink.append(events.make("note", "perm", text="x"))
+    assert stat.S_IMODE(paths.home().stat().st_mode) == 0o700
+    assert stat.S_IMODE(paths.runs_dir().stat().st_mode) == 0o700
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX permission bits")
+def test_agentmon_home_override_keeps_its_mode_but_runs_is_tightened():
+    import stat
+
+    paths.runs_dir().mkdir(parents=True)
+    paths.home().chmod(0o755)
+    paths.runs_dir().chmod(0o755)
+    sink.append(events.make("note", "perm", text="x"))
+    assert stat.S_IMODE(paths.home().stat().st_mode) == 0o755
+    assert stat.S_IMODE(paths.runs_dir().stat().st_mode) == 0o700
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX permission bits")
+def test_caller_chosen_folder_is_not_chmodded(tmp_path):
+    import stat
+
+    tmp_path.chmod(0o755)
+    sink.append(events.make("note", "perm", text="x"), tmp_path / "x.jsonl")
+    assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o755

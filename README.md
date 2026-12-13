@@ -35,9 +35,9 @@ environment and puts `agentmon` on your PATH.
 
 ```bash
 # from GitHub (until it's on PyPI)
-pipx install "agentmon[web] @ git+https://github.com/FugginOld/agentmon"   # web dashboard
-pipx install "agentmon[tui] @ git+https://github.com/FugginOld/agentmon"   # terminal UI
-pipx install "agentmon[all] @ git+https://github.com/FugginOld/agentmon"   # both
+pipx install "agentmon[web] @ git+https://github.com/FugginOld-Homelab/agentmon"   # web dashboard
+pipx install "agentmon[tui] @ git+https://github.com/FugginOld-Homelab/agentmon"   # terminal UI
+pipx install "agentmon[all] @ git+https://github.com/FugginOld-Homelab/agentmon"   # both
 
 # add the other UI later
 pipx inject agentmon fastapi uvicorn      # → web

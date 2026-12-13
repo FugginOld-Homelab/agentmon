@@ -2,7 +2,7 @@
 
 ## Setup
 ```bash
-git clone https://github.com/FugginOld/agentmon && cd agentmon
+git clone https://github.com/FugginOld-Homelab/agentmon && cd agentmon
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest -q
 ```
